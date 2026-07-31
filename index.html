@@ -114,18 +114,39 @@
         </form>
     </div>
 
-    <script>
-        // Form gönderildiğinde sayfanın yenilenmesini engelleyen basit Javascript
-        document.getElementById('login-form').addEventListener('submit', function(event) {
-            event.preventDefault(); // Sayfa yenilemesini durdur
+<script>
+        document.getElementById('login-form').addEventListener('submit', async function(event) {
+            event.preventDefault(); 
             
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-            
-            // Test amaçlı konsola yazdırma
-            console.log("Email:", email);
-            console.log("Şifre girildi.");
-            alert("Tasarım çalışıyor! Bir sonraki adımda buraya veritabanı bağlantısı gelecek.");
+            const submitBtn = document.getElementById('submit-button');
+
+            submitBtn.innerText = "Giriş Yapılıyor...";
+
+            try {
+                // Vercel'deki arka uç (API) dosyamıza istek atıyoruz
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert("Başarılı: " + data.message);
+                    // Giriş başarılıysa örneğin dashboard.html'e yönlendirebilirsin
+                } else {
+                    alert("Hata: " + data.error);
+                }
+            } catch (error) {
+                alert("Sunucuya bağlanılamadı.");
+            } finally {
+                submitBtn.innerText = "Giriş Yap";
+            }
         });
     </script>
 </body>
